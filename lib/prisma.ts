@@ -1,33 +1,22 @@
 import { PrismaClient } from "@prisma/client";
 
+// Use a module-level singleton to avoid creating multiple PrismaClient
+// instances across serverless invocations.
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-function getDatabaseUrl() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error("DATABASE_URL is not defined");
-  }
-  // Debug: log only the host part to verify which URL is being used
-  try {
-    const parsed = new URL(url);
-    console.log(`[PRISMA] Using database host: ${parsed.host}`);
-  } catch {
-    console.log("[PRISMA] DATABASE_URL is set but not a valid URL");
-  }
-  return url;
-}
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    datasources: {
-      db: {
-        url: getDatabaseUrl(),
-      },
-    },
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-  });
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+
+// In production, disconnect after each request handler to avoid keeping
+// pooled connections open longer than necessary in serverless environments.
+export async function withPrisma<T>(fn: (client: PrismaClient) => Promise<T>): Promise<T> {
+  const client = new PrismaClient();
+  try {
+    return await fn(client);
+  } finally {
+    await client.$disconnect();
+  }
+}

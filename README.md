@@ -21,8 +21,8 @@ npm run dev
 คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่าจาก Supabase:
 
 ```bash
-# สำหรับ Vercel (ใช้ Supabase Connection Pooler)
-DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-1-[region].pooler.supabase.com:5432/postgres?pgbouncer=true"
+# สำหรับ Vercel (ใช้ Supabase Transaction Pooler)
+DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-1-[region].pooler.supabase.com:6543/postgres"
 
 # สำหรับรัน Prisma migration จากเครื่องตัวเอง
 DIRECT_DATABASE_URL="postgresql://postgres:[password]@db.[project-ref].supabase.co:5432/postgres?sslmode=require"
