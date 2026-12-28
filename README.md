@@ -55,6 +55,15 @@ npx prisma db seed
    - `DIRECT_DATABASE_URL` → ใช้ direct database URL (ใช้แค่ตอน migrate จากเครื่อง ไม่จำเป็นต้องใส่ใน Vercel แต่ใส่ไว้ก็ได้)
 3. กด Deploy
 
+## Admin Panel
+
+เข้าที่ `/admin` แล้วใส่ username/password จาก environment variables (`ADMIN_USERNAME` / `ADMIN_PASSWORD`)
+
+จัดการได้:
+- เพิ่ม/แก้ไข/ลบ นิยาย
+- จัดการบทของแต่ละเรื่อง (เนื้อหาแปล + ต้นฉบับ)
+- จัดการ Glossary
+
 ## โครงสร้างหน้า
 
 - `/` — หน้าแรก
