@@ -22,7 +22,7 @@ npm run dev
 
 ```bash
 # สำหรับ Vercel (ใช้ Supabase Connection Pooler)
-DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres?pgbouncer=true"
+DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-1-[region].pooler.supabase.com:5432/postgres?pgbouncer=true"
 
 # สำหรับรัน Prisma migration จากเครื่องตัวเอง
 DIRECT_DATABASE_URL="postgresql://postgres:[password]@db.[project-ref].supabase.co:5432/postgres?sslmode=require"
