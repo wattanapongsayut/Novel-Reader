@@ -7,6 +7,8 @@ export const metadata = {
   description: "รายการนิยายทั้งหมด ค้นหาและกรองตามภาษา แหล่งที่มา และแท็ก",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function CatalogPage() {
   const novels = await getNovels();
 

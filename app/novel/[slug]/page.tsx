@@ -11,6 +11,9 @@ interface NovelPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
 export async function generateMetadata({ params }: NovelPageProps) {
   const { slug } = await params;
   const novel = await getNovelBySlug(slug);

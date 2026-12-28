@@ -6,6 +6,9 @@ interface ReadPageProps {
   params: Promise<{ novelSlug: string; chapterSlug: string }>;
 }
 
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
 export async function generateMetadata({ params }: ReadPageProps) {
   const { novelSlug, chapterSlug } = await params;
   const chapter = await getChapter(novelSlug, chapterSlug);

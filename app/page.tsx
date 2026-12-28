@@ -10,10 +10,10 @@ export const metadata = {
   description: "อ่านนิยายต้นฉบับและนิยายแปลคู่ต้นฉบับ พร้อมอภิธานศัพท์",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const novels = await getNovels();
-  const featured = novels[0];
-  const recent = novels.slice(1, 4);
 
   return (
     <div className="flex min-h-screen flex-col">
