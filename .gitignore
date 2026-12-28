@@ -37,3 +37,17 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma
+/lib/generated/prisma
+prisma/dev.db
+prisma/dev.db-journal
+dev.db
+dev.db-journal
+
+# ai/editor tooling
+.claude/
+.agents/
+.windsurf/
+skills-lock.json
+prisma7.config.ts

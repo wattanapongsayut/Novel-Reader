@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+model Novel {
+  id             String   @id @default(uuid())
+  slug           String   @unique
+  title          String
+  originalTitle  String?
+  author         String?
+  translator     String?
+  synopsis       String?
+  coverImage     String?
+  status         NovelStatus @default(ONGOING)
+  sourceLanguage String?
+  targetLanguage String?
+  isTranslation  Boolean  @default(false)
+  tags           String[] @default([])
+  publication    String?
+  publishedAt    DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  chapters       Chapter[]
+  glossary       GlossaryEntry[]
+
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model Chapter {
+  id              String   @id @default(uuid())
+  novelId         String
+  number          Int
+  title           String?
+  slug            String
+  content         String?
+  originalContent String?
+  order           Int      @default(0)
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  novel Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
+
+  @@unique([novelId, slug])
+  @@index([novelId, number])
+  @@index([novelId, order])
+}
+
+model GlossaryEntry {
+  id          String   @id @default(uuid())
+  novelId     String
+  term        String
+  translation String
+  reading     String?
+  note        String?
+  category    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  novel Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
+
+  @@unique([novelId, term])
+  @@index([novelId])
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  role      UserRole @default(READER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum NovelStatus {
+  ONGOING
+  COMPLETED
+  HIATUS
+  DROPPED
+}
+
+enum UserRole {
+  READER
+  ADMIN
+}
