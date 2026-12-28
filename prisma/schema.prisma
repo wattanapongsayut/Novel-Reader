@@ -1,19 +1,23 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
+// IMPORTANT: Use Supabase connection pooler for DATABASE_URL in serverless environments like Vercel.
+// Example: postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres
+// For migrations (Prisma CLI from local machine), use DIRECT_DATABASE_URL pointing to db.[project-ref].supabase.co.
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_DATABASE_URL")
 }
 
 model Novel {
-  id             String   @id @default(uuid())
-  slug           String   @unique
+  id             String      @id @default(uuid())
+  slug           String      @unique
   title          String
   originalTitle  String?
   author         String?
@@ -23,11 +27,11 @@ model Novel {
   status         NovelStatus @default(ONGOING)
   sourceLanguage String?
   targetLanguage String?
-  isTranslation  Boolean  @default(false)
-  tags           String[] @default([])
+  isTranslation  Boolean     @default(false)
+  tags           String[]    @default([])
   publication    String?
-  publishedAt    DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  publishedAt    DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   chapters       Chapter[]
   glossary       GlossaryEntry[]
 
