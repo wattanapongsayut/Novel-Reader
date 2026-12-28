@@ -16,7 +16,7 @@ interface NovelCardProps {
     sourceLanguage?: string | null;
     targetLanguage?: string | null;
     status: string;
-    tags?: string | null;
+    tags?: string[] | null;
     _count: { chapters: number };
   };
   className?: string;
