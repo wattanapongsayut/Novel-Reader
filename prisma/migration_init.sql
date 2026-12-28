@@ -1,14 +1,19 @@
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
 
--- CreateEnum
-CREATE TYPE "NovelStatus" AS ENUM ('ONGOING', 'COMPLETED', 'HIATUS', 'DROPPED');
+-- CreateEnum (idempotent)
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'NovelStatus') THEN
+        CREATE TYPE "NovelStatus" AS ENUM ('ONGOING', 'COMPLETED', 'HIATUS', 'DROPPED');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'UserRole') THEN
+        CREATE TYPE "UserRole" AS ENUM ('READER', 'ADMIN');
+    END IF;
+END $$;
 
--- CreateEnum
-CREATE TYPE "UserRole" AS ENUM ('READER', 'ADMIN');
-
--- CreateTable
-CREATE TABLE "Novel" (
+-- CreateTable (idempotent)
+CREATE TABLE IF NOT EXISTS "Novel" (
     "id" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "title" TEXT NOT NULL,
@@ -29,8 +34,7 @@ CREATE TABLE "Novel" (
     CONSTRAINT "Novel_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "Chapter" (
+CREATE TABLE IF NOT EXISTS "Chapter" (
     "id" TEXT NOT NULL,
     "novelId" TEXT NOT NULL,
     "number" INTEGER NOT NULL,
@@ -46,8 +50,7 @@ CREATE TABLE "Chapter" (
     CONSTRAINT "Chapter_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "GlossaryEntry" (
+CREATE TABLE IF NOT EXISTS "GlossaryEntry" (
     "id" TEXT NOT NULL,
     "novelId" TEXT NOT NULL,
     "term" TEXT NOT NULL,
@@ -61,8 +64,7 @@ CREATE TABLE "GlossaryEntry" (
     CONSTRAINT "GlossaryEntry_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "User" (
+CREATE TABLE IF NOT EXISTS "User" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "name" TEXT,
@@ -73,36 +75,28 @@ CREATE TABLE "User" (
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
-CREATE UNIQUE INDEX "Novel_slug_key" ON "Novel"("slug");
+-- CreateIndex (idempotent)
+CREATE UNIQUE INDEX IF NOT EXISTS "Novel_slug_key" ON "Novel"("slug");
+CREATE INDEX IF NOT EXISTS "Novel_status_idx" ON "Novel"("status");
+CREATE INDEX IF NOT EXISTS "Novel_publishedAt_idx" ON "Novel"("publishedAt");
+CREATE INDEX IF NOT EXISTS "Chapter_novelId_number_idx" ON "Chapter"("novelId", "number");
+CREATE INDEX IF NOT EXISTS "Chapter_novelId_order_idx" ON "Chapter"("novelId", "order");
+CREATE UNIQUE INDEX IF NOT EXISTS "Chapter_novelId_slug_key" ON "Chapter"("novelId", "slug");
+CREATE INDEX IF NOT EXISTS "GlossaryEntry_novelId_idx" ON "GlossaryEntry"("novelId");
+CREATE UNIQUE INDEX IF NOT EXISTS "GlossaryEntry_novelId_term_key" ON "GlossaryEntry"("novelId", "term");
+CREATE UNIQUE INDEX IF NOT EXISTS "User_email_key" ON "User"("email");
 
--- CreateIndex
-CREATE INDEX "Novel_status_idx" ON "Novel"("status");
-
--- CreateIndex
-CREATE INDEX "Novel_publishedAt_idx" ON "Novel"("publishedAt");
-
--- CreateIndex
-CREATE INDEX "Chapter_novelId_number_idx" ON "Chapter"("novelId", "number");
-
--- CreateIndex
-CREATE INDEX "Chapter_novelId_order_idx" ON "Chapter"("novelId", "order");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Chapter_novelId_slug_key" ON "Chapter"("novelId", "slug");
-
--- CreateIndex
-CREATE INDEX "GlossaryEntry_novelId_idx" ON "GlossaryEntry"("novelId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "GlossaryEntry_novelId_term_key" ON "GlossaryEntry"("novelId", "term");
-
--- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
-
--- AddForeignKey
-ALTER TABLE "Chapter" ADD CONSTRAINT "Chapter_novelId_fkey" FOREIGN KEY ("novelId") REFERENCES "Novel"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "GlossaryEntry" ADD CONSTRAINT "GlossaryEntry_novelId_fkey" FOREIGN KEY ("novelId") REFERENCES "Novel"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
+-- AddForeignKey (idempotent)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'Chapter_novelId_fkey'
+    ) THEN
+        ALTER TABLE "Chapter" ADD CONSTRAINT "Chapter_novelId_fkey" FOREIGN KEY ("novelId") REFERENCES "Novel"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'GlossaryEntry_novelId_fkey'
+    ) THEN
+        ALTER TABLE "GlossaryEntry" ADD CONSTRAINT "GlossaryEntry_novelId_fkey" FOREIGN KEY ("novelId") REFERENCES "Novel"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+END $$;
